@@ -50,5 +50,6 @@
       <foreign-key foreignTable="M_PRODUCT" name="SMFT_COURSE_SUBJECT_COURSE">
         <reference local="M_PRODUCT_ID" foreign="M_PRODUCT_ID"/>
       </foreign-key>
+      <check name="SMFT_ACTIVE_CHECK"><![CDATA[ISACTIVE IN ('Y', 'N')]]></check>
     </table>
   </database>

@@ -54,5 +54,6 @@
       <foreign-key foreignTable="SMFT_SUBJECT" name="SMFT_EVALUATION_SUBJECT">
         <reference local="SMFT_SUBJECT_ID" foreign="SMFT_SUBJECT_ID"/>
       </foreign-key>
+      <check name="SMFT_EVALUATION_ACTIVE_CHECK"><![CDATA[ISACTIVE IN ('Y', 'N')]]></check>
     </table>
   </database>

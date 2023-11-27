@@ -497,7 +497,6 @@ public class SelectorEvalActionHandler extends BaseProcessActionHandler {
    */
   private void loadReportParams(Map<String, Object> jrParams, ReportDefinition report,
       String jrTemplatePath, JSONObject jsonContent) {
-
     final int lastSegmentIndex = jrTemplatePath.lastIndexOf("/");
     final String fileDir;
     if (lastSegmentIndex != -1) {

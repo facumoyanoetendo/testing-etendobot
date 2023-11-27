@@ -88,7 +88,7 @@ public class SelectorEvalActionHandler extends BaseProcessActionHandler {
     if (mode == null) {
       mode = "Default";
     }
-    if ("DOWNLOAD".equals(mode)) {
+    if (StringUtils.equals("DOWNLOAD", mode)) {
       try {
         doDownload(request);
       } catch (Exception e) {
@@ -96,7 +96,7 @@ public class SelectorEvalActionHandler extends BaseProcessActionHandler {
         log.error("Error downloading the file: " + e.getMessage(), e);
       }
       return;
-    } else if ("BROWSE".equals(mode)) {
+    } else if (StringUtils.equals("BROWSE", mode)) {
       try {
         doBrowse(request);
       } catch (IOException e) {
@@ -322,10 +322,10 @@ public class SelectorEvalActionHandler extends BaseProcessActionHandler {
     allParametersMap.put(JASPER_REPORT_PARAMETERS, jrParams);
 
     log.debug("Report: {}. Start export JR process.", report.getId());
-    long t1 = System.currentTimeMillis();
+    long startTimeMillis = System.currentTimeMillis();
     doJRExport(jrTemplatePath, expType, strTmpFileName, allParametersMap);
     log.debug("Report: {}. Finish export JR process. Elapsed time: {}", report.getId(),
-        System.currentTimeMillis() - t1);
+        System.currentTimeMillis() - startTimeMillis);
 
     final JSONObject recordInfo = new JSONObject();
     params.put("processId", parameters.get("processId"));

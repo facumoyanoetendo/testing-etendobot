@@ -41,6 +41,14 @@
         <default/>
         <onCreateDefault/>
       </column>
+      <column name="START_COURSE_DATE" primaryKey="false" required="false" type="TIMESTAMP" size="7" autoIncrement="false">
+        <default><![CDATA[SYSDATE]]></default>
+        <onCreateDefault/>
+      </column>
+      <column name="END_COURSE_DATE" primaryKey="false" required="false" type="TIMESTAMP" size="7" autoIncrement="false">
+        <default/>
+        <onCreateDefault/>
+      </column>
       <foreign-key foreignTable="SMFT_COURSE_SUBJECT" name="SMFT_COURSE_EDITION">
         <reference local="SMFT_COURSE_SUBJECT_ID" foreign="SMFT_COURSE_SUBJECT_ID"/>
       </foreign-key>

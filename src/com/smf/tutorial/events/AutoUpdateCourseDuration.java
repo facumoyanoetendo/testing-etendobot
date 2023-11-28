@@ -17,6 +17,7 @@ import javax.enterprise.event.Observes;
 
 import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
 
 import com.smf.tutorial.data.CourseSubject;
 import com.smf.tutorial.data.StudentEnrollment;
@@ -63,8 +64,9 @@ public class AutoUpdateCourseDuration extends EntityPersistenceEventObserver {
   private void checkDuplicateEnrollment(StudentEnrollment student, CourseSubject courseEdition) {
     final OBCriteria<StudentEnrollment> allStudents = OBDal.getInstance().createCriteria(StudentEnrollment.class);
     allStudents.add(Restrictions.eq(StudentEnrollment.PROPERTY_COURSEEDITION, courseEdition));
+    List<StudentEnrollment> allStudentsEnrollList = allStudents.list();
 
-    for (StudentEnrollment enrolledStudent : allStudents.list()) {
+    for (StudentEnrollment enrolledStudent : allStudentsEnrollList) {
       BusinessPartner enrolledBusinessPartner = enrolledStudent.getBusinessPartner();
       BusinessPartner currentBusinessPartner = student.getBusinessPartner();
 

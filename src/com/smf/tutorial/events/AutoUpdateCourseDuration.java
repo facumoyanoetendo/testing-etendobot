@@ -1,5 +1,6 @@
 package com.smf.tutorial.events;
 
+import org.apache.commons.lang.StringUtils;
 import org.hibernate.criterion.Restrictions;
 import org.openbravo.base.exception.OBException;
 import org.openbravo.base.model.Entity;
@@ -50,9 +51,9 @@ public class AutoUpdateCourseDuration extends EntityPersistenceEventObserver {
     event.setCurrentState(endDateCourseProperty, endDate);
 
     // Check if the student is already enrolled in the same course edition
-    final String studentId = student.getBusinessPartner().getId();
-    final String courseEditionId = courseEdition.getId();
-    checkDuplicateEnrollment(studentId, courseEditionId);
+    final String STUDENTID = student.getBusinessPartner().getId();
+    final String COURSEDURATIONID = courseEdition.getId();
+    checkDuplicateEnrollment(STUDENTID, COURSEDURATIONID);
   }
 
   /**
@@ -74,7 +75,7 @@ public class AutoUpdateCourseDuration extends EntityPersistenceEventObserver {
       BusinessPartner enrolledBusinessPartner = enrolledStudent.getBusinessPartner();
 
       // Use the ID comparison directly
-      if (enrolledBusinessPartner.getId().equals(studentId)) {
+      if (StringUtils.equals(enrolledBusinessPartner.getId(), studentId)) {
         throw new OBException(String.format(
             OBMessageUtils.messageBD("smft_student_enrolled_error"), enrolledBusinessPartner.getName()));
       }

@@ -21,8 +21,8 @@ import com.smf.tutorial.data.StudentEnrollment;
 import com.smf.tutorial.events.AutoUpdateCourseDuration;
 
 public class InscriptionCourseProcess extends BaseProcessActionHandler {
-  private static final Logger log = Logger.getLogger(InscriptionCourseProcess.class);
-  private final String datePattern = "yyyy-MM-dd";
+  private static final Logger LOG = Logger.getLogger(InscriptionCourseProcess.class);
+  private final String DATEPATTERN = "yyyy-MM-dd";
 
   @Override
   protected JSONObject doExecute(Map<String, Object> parameters, String content) throws JSONException {
@@ -34,18 +34,18 @@ public class InscriptionCourseProcess extends BaseProcessActionHandler {
       JSONObject params = request.getJSONObject("_params");
 
       String dateFromStr = params.getString("startdate");
-      SimpleDateFormat format = new SimpleDateFormat(datePattern);
+      SimpleDateFormat format = new SimpleDateFormat(DATEPATTERN);
       Date enrollmentStartDate = format.parse(dateFromStr);
 
-      final String courseEditionId = params.getString("Smft_Course_Subject_ID");
-      final String studentId = params.getString("C_BPartner_ID");
+      final String COURSEEDITIONID = params.getString("Smft_Course_Subject_ID");
+      final String STUDENTID = params.getString("C_BPartner_ID");
 
-      CourseSubject courseEdition = OBDal.getInstance().get(CourseSubject.class, courseEditionId);
-      BusinessPartner student = OBDal.getInstance().get(BusinessPartner.class, studentId);
+      CourseSubject courseEdition = OBDal.getInstance().get(CourseSubject.class, COURSEEDITIONID);
+      BusinessPartner student = OBDal.getInstance().get(BusinessPartner.class, STUDENTID);
       StudentEnrollment studentEnrollment = OBProvider.getInstance().get(StudentEnrollment.class);
 
       // Check if the student is already enrolled; if so, return an error message
-      AutoUpdateCourseDuration.checkDuplicateEnrollment(studentId, courseEditionId);
+      AutoUpdateCourseDuration.checkDuplicateEnrollment(STUDENTID, COURSEEDITIONID);
 
       // Set properties for the new student enrollment
       studentEnrollment.setBusinessPartner(student);
@@ -70,7 +70,7 @@ public class InscriptionCourseProcess extends BaseProcessActionHandler {
         result.put("message", msg);
         return result;
       } catch (JSONException ex) {
-        log.error(ex.getMessage());
+        LOG.error(ex.getMessage());
       }
     }
     return result;

@@ -50,29 +50,33 @@ public class AutoUpdateCourseDuration extends EntityPersistenceEventObserver {
     event.setCurrentState(endDateCourseProperty, endDate);
 
     // Check if the student is already enrolled in the same course edition
-    checkDuplicateEnrollment(student, courseEdition);
+    final String studentId = student.getBusinessPartner().getId();
+    final String courseEditionId = courseEdition.getId();
+    checkDuplicateEnrollment(studentId, courseEditionId);
   }
 
   /**
-   * Checks if the student is already enrolled in the same course edition.
+   * Checks if the student with the given ID is already enrolled in the same course edition.
    *
-   * @param student
-   *     The StudentEnrollment entity.
-   * @param courseEdition
-   *     The CourseSubject entity.
+   * @param studentId
+   *     The ID of the student to check for enrollment.
+   * @param courseEditionId
+   *     The ID of the course edition to check for enrollment.
    */
-  private void checkDuplicateEnrollment(StudentEnrollment student, CourseSubject courseEdition) {
+  public static void checkDuplicateEnrollment(String studentId, String courseEditionId) {
     final OBCriteria<StudentEnrollment> allStudents = OBDal.getInstance().createCriteria(StudentEnrollment.class);
+    CourseSubject courseEdition = OBDal.getInstance().get(CourseSubject.class, courseEditionId);
+
     allStudents.add(Restrictions.eq(StudentEnrollment.PROPERTY_COURSEEDITION, courseEdition));
     List<StudentEnrollment> allStudentsEnrollList = allStudents.list();
 
     for (StudentEnrollment enrolledStudent : allStudentsEnrollList) {
       BusinessPartner enrolledBusinessPartner = enrolledStudent.getBusinessPartner();
-      BusinessPartner currentBusinessPartner = student.getBusinessPartner();
 
-      if (enrolledBusinessPartner.equals(currentBusinessPartner)) {
-        throw new OBException(
-            String.format(OBMessageUtils.messageBD("smft_student_enrolled_error"), enrolledBusinessPartner.getName()));
+      // Use the ID comparison directly
+      if (enrolledBusinessPartner.getId().equals(studentId)) {
+        throw new OBException(String.format(
+            OBMessageUtils.messageBD("smft_student_enrolled_error"), enrolledBusinessPartner.getName()));
       }
     }
   }

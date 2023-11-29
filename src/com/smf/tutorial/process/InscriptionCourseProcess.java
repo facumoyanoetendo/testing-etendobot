@@ -59,7 +59,7 @@ public class InscriptionCourseProcess extends BaseProcessActionHandler {
       JSONArray actions = new JSONArray();
       result.put("responseActions", actions);
       msg.put("severity", "success");
-      msg.put("text", OBMessageUtils.messageBD("Successfully enrolled student"));
+      msg.put("text", String.format(OBMessageUtils.messageBD("smft_student_enroll_success")));
       result.put("message", msg);
     } catch (Exception e) {
       OBDal.getInstance().rollbackAndClose();

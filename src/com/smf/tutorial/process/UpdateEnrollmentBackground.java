@@ -3,6 +3,7 @@ package com.smf.tutorial.process;
 import java.util.Date;
 import java.util.List;
 
+import org.hibernate.criterion.Restrictions;
 import org.openbravo.base.exception.OBException;
 import org.openbravo.dal.service.OBCriteria;
 import org.openbravo.dal.service.OBDal;
@@ -21,14 +22,12 @@ public class UpdateEnrollmentBackground extends DalBaseProcess {
 
       // Create a criteria to fetch all student enrollments
       OBCriteria<StudentEnrollment> studentsCourseCrit = OBDal.getInstance().createCriteria(StudentEnrollment.class);
+      studentsCourseCrit.add(Restrictions.lt(StudentEnrollment.PROPERTY_ENDCOURSEDATE, now));
       List<StudentEnrollment> studentsCourseList = studentsCourseCrit.list();
 
       for (StudentEnrollment studentCourse : studentsCourseList) {
-        // Check if the course end date is less than the current one
-        if (studentCourse.getEndCourseDate().getTime() < now.getTime()) {
-          // Remove the student enrollment
-          OBDal.getInstance().remove(studentCourse);
-        }
+        studentCourse.setActive(false);
+        OBDal.getInstance().save(studentCourse);
       }
       OBDal.getInstance().flush();
     } catch (Exception e) {

@@ -49,6 +49,10 @@
         <default/>
         <onCreateDefault/>
       </column>
+      <column name="SCORE" primaryKey="false" required="false" type="DECIMAL" autoIncrement="false">
+        <default/>
+        <onCreateDefault/>
+      </column>
       <foreign-key foreignTable="SMFT_COURSE_SUBJECT" name="SMFT_COURSE_EDITION">
         <reference local="SMFT_COURSE_SUBJECT_ID" foreign="SMFT_COURSE_SUBJECT_ID"/>
       </foreign-key>

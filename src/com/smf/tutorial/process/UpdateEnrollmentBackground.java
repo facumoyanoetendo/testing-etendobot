@@ -20,8 +20,8 @@ public class UpdateEnrollmentBackground extends DalBaseProcess {
       Date now = new Date();
 
       // Create a criteria to fetch all student enrollments
-      OBCriteria<StudentEnrollment> studentsCourse = OBDal.getInstance().createCriteria(StudentEnrollment.class);
-      List<StudentEnrollment> studentsCourseList = studentsCourse.list();
+      OBCriteria<StudentEnrollment> studentsCourseCrit = OBDal.getInstance().createCriteria(StudentEnrollment.class);
+      List<StudentEnrollment> studentsCourseList = studentsCourseCrit.list();
 
       for (StudentEnrollment studentCourse : studentsCourseList) {
         // Check if the course end date is less than the current one

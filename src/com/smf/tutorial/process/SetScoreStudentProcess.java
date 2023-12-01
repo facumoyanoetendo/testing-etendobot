@@ -56,6 +56,7 @@ public class SetScoreStudentProcess extends BaseProcessActionHandler {
       // Set student score
       studentEnrollment.setScore(scoreParams);
       OBDal.getInstance().save(studentEnrollment);
+      OBDal.getInstance().flush();
 
       JSONArray actions = new JSONArray();
       result.put("responseActions", actions);

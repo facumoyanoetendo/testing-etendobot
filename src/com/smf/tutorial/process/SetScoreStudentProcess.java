@@ -9,7 +9,6 @@ import org.codehaus.jettison.json.JSONArray;
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
 import org.openbravo.base.exception.OBException;
-import org.openbravo.base.provider.OBProvider;
 import org.openbravo.client.application.process.BaseProcessActionHandler;
 import org.openbravo.dal.service.OBDal;
 import org.openbravo.erpCommon.utility.OBMessageUtils;
@@ -29,7 +28,6 @@ public class SetScoreStudentProcess extends BaseProcessActionHandler {
       JSONObject request = new JSONObject(content);
       JSONObject params = request.getJSONObject("_params");
 
-      // Get Params
       final String courseEditionParams = params.getString("Smft_Course_Subject_ID");
       final String studentParams = params.getString("Smft_Student_Enrollment_ID");
       final long scoreParams = params.getLong("Score");
@@ -41,19 +39,16 @@ public class SetScoreStudentProcess extends BaseProcessActionHandler {
       final String studentCourseEditionId = studentEnrollment.getCourseEdition().getId();
       final String studentName = studentEnrollment.getBusinessPartner().getName();
 
-      // Check if the score it's between 1 and 10
       if (scoreParams < 1 || scoreParams > 10) {
         throw new OBException(String.format(
             OBMessageUtils.messageBD("smft_score_error_number")));
       }
 
-      // Check if the student is enrolled
       if (!StringUtils.equals(courseEditionId, studentCourseEditionId)) {
         throw new OBException(String.format(
             OBMessageUtils.messageBD("smft_error_score_student"), studentName));
       }
-
-      // Set student score
+      
       studentEnrollment.setScore(scoreParams);
       OBDal.getInstance().save(studentEnrollment);
       OBDal.getInstance().flush();

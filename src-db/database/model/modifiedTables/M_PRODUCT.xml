@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
   <database name="MODIFIED TABLE M_PRODUCT">
     <table name="M_PRODUCT" primaryKey="M_PRODUCT_KEY">
-      <column name="EM_SMFT_COURSE_DURATION_MONTHS" primaryKey="false" required="true" type="DECIMAL" autoIncrement="false">
+      <column name="EM_SMFT_COURSE_DURATION_MONTHS" primaryKey="false" required="true" type="DECIMAL" autoIncrement="true">
         <default/>
         <onCreateDefault/>
       </column>

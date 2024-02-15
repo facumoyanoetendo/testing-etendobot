@@ -8,20 +8,16 @@ definitions:
     - step: &merge-develop
         name: Merge Develop to Master
         script:
-          - git checkout develop
-          - git pull origin develop
-          - git checkout master
+          - git checkout origin master
           - git pull origin master
-          - git merge -m "Merge 'develop' into master" origin/develop
+          - git merge origin/develop
           - git push origin master
     - step: &merge-master
         name: Merge Master to Develop
         script:
-          - git checkout master
-          - git pull origin master
-          - git checkout develop
+          - git checkout origin develop
           - git pull origin develop
-          - git merge -m "Merge 'master' into develop" origin/master
+          - git merge origin/master
           - git push origin develop
 
 pipelines:  

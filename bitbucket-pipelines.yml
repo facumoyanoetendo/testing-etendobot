@@ -27,6 +27,10 @@ definitions:
     - step: &merge-develop
         name: Merge Develop to Master
         script:
+          - if [[ "$BITBUCKET_COMMIT_MESSAGE" == *"Merged"* ]]; then
+                echo "Skipping pipeline for commit with 'merge' in the message";
+                exit 0;
+            fi
           - git checkout master
           - git pull origin master
           - git merge origin/develop
@@ -34,6 +38,10 @@ definitions:
     - step: &merge-master
         name: Merge Master to Develop
         script:
+          - if [[ "$BITBUCKET_COMMIT_MESSAGE" == *"Merged"* ]]; then
+                  echo "Skipping pipeline for commit with 'merge' in the message";
+                  exit 0;
+            fi
           - git checkout develop
           - git pull origin develop
           - git merge origin/master
@@ -43,10 +51,10 @@ definitions:
 
 pipelines:  
   branches:
-    '{master}':
+    master:
       - step: *merge-master
 
-    '{develop}':
+    develop:
       - step: *merge-develop
   pull-requests:
     'develop':

@@ -8,14 +8,14 @@ definitions:
     - step: &merge-develop
         name: Merge Develop to Master
         script:
-          - git checkout origin/master
+          - git checkout master
           - git pull origin master
           - git merge origin/develop
           - git push origin master
     - step: &merge-master
         name: Merge Master to Develop
         script:
-          - git checkout origin/develop
+          - git checkout develop
           - git pull origin develop
           - git merge origin/master
           - git push origin develop

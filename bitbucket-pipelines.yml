@@ -27,7 +27,7 @@ definitions:
 pipelines:  
  branches:
     '{master}':
-      - step: *merge-develop
+      - step: *merge-master
 
     '{develop}':
-      - step: *merge-master
+      - step: *merge-develop

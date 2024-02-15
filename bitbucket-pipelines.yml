@@ -12,7 +12,7 @@ definitions:
           - git pull origin develop
           - git checkout master
           - git pull origin master
-          - git merge origin/develop
+          - git merge --no-ff origin/develop
           - git push origin master
     - step: &merge-master
         name: Merge Master to Develop
@@ -21,7 +21,7 @@ definitions:
           - git pull origin master
           - git checkout develop
           - git pull origin develop
-          - git merge origin/master
+          - git merge --no-ff origin/master
           - git push origin develop
 
 pipelines:  

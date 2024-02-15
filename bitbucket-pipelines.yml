@@ -4,6 +4,14 @@ clone:
   depth: full
 
 definitions:
+  scripts:
+    - &check-merge-message |
+        export COMMIT_MESSAGE=$(git log -1 --pretty=%B)
+        if [[ "$COMMIT_MESSAGE" == *"merge"* ]]; then
+          echo "Skipping pipeline for commit with 'merge' in the message";
+          exit 0;
+        fi
+
   steps:
     - step: &make-review
         name: Make Review Step
@@ -27,11 +35,7 @@ definitions:
     - step: &merge-develop
         name: Merge Develop to Master
         script:
-          - export COMMIT_MESSAGE=$(git log -1 --pretty=%B)
-          - if [[ "$COMMIT_MESSAGE" == *"Merged"* ]]; then
-              echo "Skipping pipeline for commit with 'merge' in the message";
-              exit 0;
-            fi
+          - *check-merge-message
           - git checkout master
           - git pull origin master
           - git merge origin/develop
@@ -39,11 +43,7 @@ definitions:
     - step: &merge-master
         name: Merge Master to Develop
         script:
-          - export COMMIT_MESSAGE=$(git log -1 --pretty=%B)
-          - if [[ "$COMMIT_MESSAGE" == *"Merged"* ]]; then
-              echo "Skipping pipeline for commit with 'merge' in the message";
-              exit 0;
-            fi
+          - *check-merge-message
           - git checkout develop
           - git pull origin develop
           - git merge origin/master

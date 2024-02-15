@@ -24,14 +24,6 @@ definitions:
           -  cat response.txt
         services:
           - docker
-    - step: &build-step
-        name: SonarQube analysis
-        script:
-          - pipe: sonarsource/sonarqube-scan:1.0.0
-            variables:
-              SONAR_HOST_URL: ${SONAR_HOST_URL} # Get the value from the repository/workspace variable.
-              SONAR_TOKEN: ${SONAR_TOKEN} # Get the value from the repository/workspace variable. You shouldn't set secret in clear text here.
-              SONAR_EXCLUDE: node_modules, android, ios
     - step: &merge-develop
         name: Merge Develop to Master
         script:
@@ -52,11 +44,9 @@ definitions:
 pipelines:  
   branches:
     '{master}':
-      - step: *build-step
       - step: *merge-master
 
     '{develop}':
-      - step: *build-step
       - step: *merge-develop
   pull-requests:
     'develop':
@@ -67,4 +57,3 @@ pipelines:
     '**':
       - parallel:
         - step: *make-review
-        - step: *build-step

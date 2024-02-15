@@ -7,7 +7,7 @@ definitions:
   scripts:
     - &check-merge-message |
         export COMMIT_MESSAGE=$(git log -1 --pretty=%B)
-        if [[ "$COMMIT_MESSAGE" == *"Merge remote-tracking branch 'origin/'"* ]]; then
+        if [[ "$COMMIT_MESSAGE" == *"Merge remote-tracking branch 'origin/"* && "$COMMIT_MESSAGE" == *"'"(develop|main)"'* ]]; then
           echo "Skipping pipeline for merge commit";
           exit 0;
         fi

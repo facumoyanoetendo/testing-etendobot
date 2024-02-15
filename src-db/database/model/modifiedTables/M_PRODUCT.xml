@@ -5,7 +5,7 @@
         <default/>
         <onCreateDefault/>
       </column>
-      <column name="EM_SMFT_IS_COURSE" primaryKey="false" required="true" type="CHAR" size="1" autoIncrement="false">
+      <column name="EM_SMFT_IS_COURSE" primaryKey="false" required="true" type="CHAR" size="1" autoIncrement="true">
         <default><![CDATA[N]]></default>
         <onCreateDefault/>
       </column>

@@ -1,0 +1,33 @@
+image: maven:3.3.9
+
+clone:
+  depth: full
+
+definitions:
+  steps:
+    - step: &merge-develop
+        name: Merge Develop to Master
+        script:
+          - git checkout develop
+          - git pull origin develop
+          - git checkout master
+          - git pull origin master
+          - git merge origin/develop
+          - git push origin master
+    - step: &merge-master
+        name: Merge Master to Develop
+        script:
+          - git checkout master
+          - git pull origin master
+          - git checkout develop
+          - git pull origin develop
+          - git merge origin/master
+          - git push origin develop
+
+pipelines:  
+ branches:
+    '{master}':
+      - step: *merge-develop
+
+    '{develop}':
+      - step: *merge-master

@@ -8,6 +8,10 @@ definitions:
     - step: &merge-develop
         name: Merge Develop to Master
         script:
+          - if [[ "$BITBUCKET_COMMIT_MESSAGE" == *"Merge remote-tracking branch 'origin/develop'"* ]]; then
+              echo "Skipping pipeline for merge commit to develop";
+              exit 0;
+            fi
           - git checkout master
           - git pull
           - git merge develop
@@ -15,6 +19,10 @@ definitions:
     - step: &merge-master
         name: Merge Master to Develop
         script:
+          - if [[ "$BITBUCKET_COMMIT_MESSAGE" == *"Merge remote-tracking branch 'origin/master'"* ]]; then
+              echo "Skipping pipeline for merge commit to master";
+              exit 0;
+            fi
           - git checkout develop
           - git pull
           - git merge master

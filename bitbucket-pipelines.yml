@@ -5,25 +5,25 @@ clone:
 
 definitions:
   scripts:
-    - &check-merge-commit |
-        export COMMIT_MESSAGE=$(git log -1 --pretty=%B)
-        export NUM_PARENTS=$(git rev-list --parents -n 1 HEAD | awk '{print NF-1}')
-        
-        echo "BITBUCKET_BRANCH: $BITBUCKET_BRANCH"
-        echo "COMMIT_MESSAGE: $COMMIT_MESSAGE"
-        echo "NUM_PARENTS: $NUM_PARENTS"
+    - &check-merge-message |
+          export COMMIT_MESSAGE=$(git log -1 --pretty=%B)
+          export NUM_PARENTS=$(git rev-list --parents -n 1 HEAD | awk '{print NF-1}')
+          
+          echo "BITBUCKET_BRANCH: $BITBUCKET_BRANCH"
+          echo "COMMIT_MESSAGE: $COMMIT_MESSAGE"
+          echo "NUM_PARENTS: $NUM_PARENTS"
 
-        if [[ "$BITBUCKET_BRANCH" == "develop" ]]; then
-          if [[ "$COMMIT_MESSAGE" =~ Merge\ remote-tracking\ branch\ \'origin\/(develop|main)\' || "$NUM_PARENTS" -gt 1 || "$COMMIT_MESSAGE" =~ Merged\ in\ hotfix ]]; then
-            echo "Skipping pipeline for merge commit";
-            exit 0;
+          if [[ "$BITBUCKET_BRANCH" == "develop" ]]; then
+            if [[ "$COMMIT_MESSAGE" =~ Merge\ remote-tracking\ branch\ \'origin\/(develop|main)\' || "$NUM_PARENTS" -gt 1 || "$COMMIT_MESSAGE" =~ Merged\ in\ hotfix ]]; then
+              echo "Skipping pipeline for merge commit";
+              exit 0;
+            fi
+          elif [[ "$BITBUCKET_BRANCH" == "master" ]]; then
+            if [[ "$COMMIT_MESSAGE" =~ Merge\ remote-tracking\ branch\ \'origin\/(master)\' || "$NUM_PARENTS" -gt 1 || "$COMMIT_MESSAGE" =~ Merged\ in\ feature ]]; then
+              echo "Skipping pipeline for merge commit";
+              exit 0;
+            fi
           fi
-        elif [[ "$BITBUCKET_BRANCH" == "master" ]]; then
-          if [[ "$COMMIT_MESSAGE" =~ Merge\ remote-tracking\ branch\ \'origin\/(master)\' || "$NUM_PARENTS" -gt 1 || "$COMMIT_MESSAGE" =~ Merged\ in\ feature ]]; then
-            echo "Skipping pipeline for merge commit";
-            exit 0;
-          fi
-        fi
 
   steps:
     - step: &make-review
@@ -51,7 +51,7 @@ definitions:
           - *check-merge-message
           - git checkout master
           - git pull origin master
-          - git merge origin/develop
+          - git merge --no-ff origin/develop
           - git push origin master
     - step: &merge-master
         name: Merge Master to Develop
@@ -59,7 +59,7 @@ definitions:
           - *check-merge-message
           - git checkout develop
           - git pull origin develop
-          - git merge origin/master
+          - git merge --no-ff origin/master
           - git push origin develop
   caches:
     sonar: ~/.sonar

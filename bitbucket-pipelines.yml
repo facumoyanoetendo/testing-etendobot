@@ -7,19 +7,15 @@ definitions:
   scripts:
     - &check-merge-message |
           export COMMIT_MESSAGE=$(git log -1 --pretty=%B)
-          export NUM_PARENTS=$(git rev-list --parents -n 1 HEAD | awk '{print NF-1}')
-          
-          echo "BITBUCKET_BRANCH: $BITBUCKET_BRANCH"
-          echo "COMMIT_MESSAGE: $COMMIT_MESSAGE"
-          echo "NUM_PARENTS: $NUM_PARENTS"
+          export IS_MERGE_COMMIT=$(git rev-list --parents -n 1 HEAD | awk '{print NF-1}')
 
           if [[ "$BITBUCKET_BRANCH" == "develop" ]]; then
-            if [[ "$NUM_PARENTS" -gt 1 && "$COMMIT_MESSAGE" =~ Merge\ remote-tracking\ branch\ \'origin\/(develop|master)\' || "$COMMIT_MESSAGE" =~ Merged\ in\ hotfix ]]; then
+            if [[ "$IS_MERGE_COMMIT" -gt 1 && "$COMMIT_MESSAGE" =~ Merge\ remote-tracking\ branch\ \'origin\/(develop|master)\' || "$COMMIT_MESSAGE" =~ Merged\ in\ hotfix ]]; then
               echo "Skipping pipeline for merge commit";
               exit 0;
             fi
           elif [[ "$BITBUCKET_BRANCH" == "master" ]]; then
-            if [[ "$NUM_PARENTS" -gt 1 && "$COMMIT_MESSAGE" =~ Merge\ remote-tracking\ branch\ \'origin\/(develop|master)\' || "$COMMIT_MESSAGE" =~ Merged\ in\ feature ]]; then
+            if [[ "$IS_MERGE_COMMIT" -gt 1 && "$COMMIT_MESSAGE" =~ Merge\ remote-tracking\ branch\ \'origin\/(develop|master)\' || "$COMMIT_MESSAGE" =~ Merged\ in\ feature ]]; then
               echo "Skipping pipeline for merge commit";
               exit 0;
             fi

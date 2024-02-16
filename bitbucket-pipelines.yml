@@ -8,7 +8,12 @@ definitions:
     - &check-merge-message |
         export COMMIT_MESSAGE=$(git log -1 --pretty=%B)
         export HAS_MERGED_TAG=$(git log -1 --format=%d | grep -q 'merged' && echo true || echo false)
-        
+
+        echo "BITBUCKET_BRANCH: $BITBUCKET_BRANCH"
+        echo "COMMIT_MESSAGE: $COMMIT_MESSAGE"
+        echo "HAS_MERGED_TAG: $HAS_MERGED_TAG"
+        echo "HAS_MERGED_TAG: git log -1 --format=%d"
+
         if [[ "$BITBUCKET_BRANCH" == "develop" ]]; then
           if [[ "$COMMIT_MESSAGE" =~ Merge\ remote-tracking\ branch\ \'origin\/(develop|main)\' || "$HAS_MERGED_TAG" == true || "$COMMIT_MESSAGE" =~ Merged\ in\ hotfix ]]; then
             echo "Skipping pipeline for merge commit";

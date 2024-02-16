@@ -7,10 +7,18 @@ definitions:
   scripts:
     - &check-merge-message |
         export COMMIT_MESSAGE=$(git log -1 --pretty=%B)
-        export COMMIT_MESSAGE=$(git log -1 --pretty=%B)
-        if [[ "$COMMIT_MESSAGE" =~ ^Merge\ remote-tracking\ branch\ \'origin\/(develop|main)\' ]]; then
-          echo "Skipping pipeline for merge commit";
-          exit 0;
+        export HAS_MERGED_TAG=$(git log -1 --format=%d | grep -q 'merged' && echo true || echo false)
+        
+        if [[ "$BITBUCKET_BRANCH" == "develop" ]]; then
+          if [[ "$COMMIT_MESSAGE" =~ Merge\ remote-tracking\ branch\ \'origin\/(develop|main)\' || "$HAS_MERGED_TAG" == true || "$COMMIT_MESSAGE" =~ Merged\ in\ hotfix ]]; then
+            echo "Skipping pipeline for merge commit";
+            exit 0;
+          fi
+        elif [[ "$BITBUCKET_BRANCH" == "master" ]]; then
+          if [[ "$COMMIT_MESSAGE" =~ Merge\ remote-tracking\ branch\ \'origin\/(master)\' || "$HAS_MERGED_TAG" == true || "$COMMIT_MESSAGE" =~ Merged\ in\ feature ]]; then
+            echo "Skipping pipeline for merge commit";
+            exit 0;
+          fi
         fi
 
   steps:

@@ -4,23 +4,6 @@ clone:
   depth: full
 
 definitions:
-  scripts:
-    - &check-merge-message |
-          export COMMIT_MESSAGE=$(git log -1 --pretty=%B)
-          export IS_MERGE_COMMIT=$(git rev-list --parents -n 1 HEAD | awk '{print NF-1}')
-
-          if [[ "$BITBUCKET_BRANCH" == "develop" ]]; then
-            if [[ "$IS_MERGE_COMMIT" -gt 1 && "$COMMIT_MESSAGE" =~ Merge\ remote-tracking\ branch\ \'origin\/(develop|master)\' || "$COMMIT_MESSAGE" =~ Merged\ in\ hotfix ]]; then
-              echo "Skipping pipeline for merge commit";
-              exit 0;
-            fi
-          elif [[ "$BITBUCKET_BRANCH" == "master" ]]; then
-            if [[ "$IS_MERGE_COMMIT" -gt 1 && "$COMMIT_MESSAGE" =~ Merge\ remote-tracking\ branch\ \'origin\/(develop|master)\' || "$COMMIT_MESSAGE" =~ Merged\ in\ feature ]]; then
-              echo "Skipping pipeline for merge commit";
-              exit 0;
-            fi
-          fi
-
   steps:
     - step: &make-review
         name: Make Review Step
@@ -41,29 +24,28 @@ definitions:
           -  cat response.txt
         services:
           - docker
-    - step: &merge-develop
-        name: Merge Develop to Master
+    - step: &build-step
+        name: SonarQube analysis
         script:
-          - *check-merge-message
-          - git checkout master
-          - git pull origin master
-          - git merge origin/develop
-          - git push origin master
-    - step: &merge-master
-        name: Merge Master to Develop
-        script:
-          - *check-merge-message
-          - git checkout develop
-          - git pull origin develop
-          - git merge origin/master
-          - git push origin develop
+          - pipe: sonarsource/sonarqube-scan:1.0.0
+            variables:
+              SONAR_HOST_URL: ${SONAR_HOST_URL} # Get the value from the repository/workspace variable.
+              SONAR_TOKEN: ${SONAR_TOKEN} # Get the value from the repository/workspace variable. You shouldn't set secret in clear text here.
+              SONAR_EXCLUDE: node_modules, android, ios
   caches:
     sonar: ~/.sonar
 
 pipelines:  
   branches:
-    master:
-      - step: *merge-master
-
-    develop:
-      - step: *merge-develop
+    '{master,develop}': 
+      - step: *build-step
+  pull-requests:
+    'develop':
+      - step:
+          script:
+          - echo "Skip for develop branch"
+          - exit 0
+    '**':
+      - parallel:
+        - step: *make-review
+        - step: *build-step

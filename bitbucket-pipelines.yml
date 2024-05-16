@@ -81,6 +81,10 @@ definitions:
     - step: &build-step
         name: SonarQube analysis
         script:
+          - |
+            if [ ! -f pr_status.env ]; then
+              echo "PR_DECLINED=false" > pr_status.env
+            fi
           - cat pr_status.env
           - source pr_status.env
           - |

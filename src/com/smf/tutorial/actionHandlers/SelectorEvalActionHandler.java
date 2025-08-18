@@ -193,7 +193,7 @@ public class SelectorEvalActionHandler extends BaseProcessActionHandler {
         throws IOException {
       log4j.debug("handleReportResponse: expType=" + expType + ", tmpFileName=" + tmpFileName);
 
-      if (!expType.isValidTemporaryFileName(tmpFileName)) {
+      if (!expType.isValidTemporaryFileName(strFileName)) {
         throw new IllegalArgumentException(
             "Trying to download report with invalid tmpFileName: " + tmpFileName);
       }
@@ -223,7 +223,7 @@ public class SelectorEvalActionHandler extends BaseProcessActionHandler {
       }
 
       try {
-        OutputStream os = response.getOutputStream();
+        OutputStream os = response.();
         fileUtil.dumpFile(os);
         os.close();
       } catch (IOException e) {

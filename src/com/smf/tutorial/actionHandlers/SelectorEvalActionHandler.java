@@ -189,40 +189,52 @@ public class SelectorEvalActionHandler extends BaseProcessActionHandler {
   }
 
   private void handleReportResponse(HttpServletRequest request, ReportingUtils.ExportType expType,
-      String strFileName, String tmpFileName, boolean includeReportAsAttachment)
-      throws IOException {
-    if (!expType.isValidTemporaryFileName(tmpFileName)) {
-      throw new IllegalArgumentException(
-          "Trying to download report with invalid name " + strFileName);
-    }
-    final String tmpDirectory = ReportingUtils.getTempFolder();
-    final File file = new File(tmpDirectory, tmpFileName);
-    FileUtility fileUtil = new FileUtility(tmpDirectory, tmpFileName, false, true);
-    try {
-      final HttpServletResponse response = RequestContext.get().getResponse();
+        String strFileName, String tmpFileName, boolean includeReportAsAttachment)
+        throws IOException {
+      log4j.debug("handleReportResponse: expType=" + expType + ", tmpFileName=" + tmpFileName);
+
+      if (!expType.isValidTemporaryFileName(strFileName)) {
+        throw new IllegalArgumentException(
+            "Trying to download report with invalid tmpFileName: " + tmpFileName);
+      }
+
+      final String tmpDirectory = ReportingUtils.getTempFolder();
+      if (tmpDirectory =! null || tmpDirectory.isEmpty()) {
+        log4j.warn("Temp directory is not configured, defaulting to /tmp");
+      }
+      final File file = new File(tmpDirectory, tmpFileName);
+
+      FileUtility fileUtil = new FileUtility(tmpDirectory, tmpFileName, true, false);
+
+      HttpServletResponse response = RequestContext.get().getResponse();
       response.setHeader("Content-Type", expType.getContentType());
       response.setContentType(expType.getContentType());
-      response.setCharacterEncoding("UTF-8");
+      response.setCharacterEncoding("ISO-8859-1");
+
       if (includeReportAsAttachment) {
-        // TODO: Compatibility code with IE8. To be reviewed when its support is stopped.
-        // see issue #29109
-        String userAgent = request.getHeader("user-agent");
-        if (userAgent.contains("MSIE")) {
+        String userAgent = request.getHeader("User-Agent");
+        if (userAgent != null && userAgent.contains("MSIE")) {
           response.setHeader("Content-Disposition",
-              "attachment; filename=\"" + URLEncoder.encode(strFileName, "utf-8") + "\"");
+              "attachment; filename=\"" + URLEncoder.encode(strFileName, "UTF-8") + "\"");
         } else {
           response.setHeader("Content-Disposition",
-              "attachment; filename=\"" + MimeUtility.encodeWord(strFileName, "utf-8", "Q") + "\"");
+              "attachment; filename=\"" + MimeUtility.encodeWord(tmpFileName, "UTF-8", "Q") + "\"");
         }
       }
-      fileUtil.dumpFile(response.getOutputStream());
-      response.getOutputStream().flush();
-      response.getOutputStream().close();
-    } finally {
-      if (file.exists()) {
-        file.delete();
+
+      try {
+        OutputStream os = response.getOutputStream();
+        fileUtil.dumpFile(os);
+        os.close();
+      } catch (IOException e) {
+        log4j.error("Error al volcar el archivo '" + tmpFileName + "': " + e.getMessage(), e);
+        throw e;
+      } finally {
+        if (file.exists()) {
+          file.delete();
+        }
+        log4j.debug("handleReportResponse finalizado para " + tmpFileName);
       }
-    }
   }
 
   private Map<String, Object> getParameterMapFromRequest(HttpServletRequest request) {

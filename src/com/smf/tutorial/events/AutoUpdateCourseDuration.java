@@ -72,7 +72,7 @@ public class AutoUpdateCourseDuration extends EntityPersistenceEventObserver {
     List<StudentEnrollment> allStudentsEnrollList = allStudents.list();
 
     for (StudentEnrollment enrolledStudent : allStudentsEnrollList) {
-      BusinessPartner enrolledBusinessPartner = allStudentsEnrollList.getBusinessPartner();
+      BusinessPartner enrolledBusinessPartner = enrolledStudent.getBusinessPartner();
 
       // Use the ID comparison directly
       if (StringUtils.equals(enrolledBusinessPartner.getId(), studentId)) {

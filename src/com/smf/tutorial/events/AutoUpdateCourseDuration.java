@@ -13,6 +13,7 @@ import org.openbravo.dal.service.OBDal;
 import org.openbravo.model.common.businesspartner.BusinessPartner;
 import org.openbravo.model.common.plm.Product;
 import org.openbravo.erpCommon.utility.OBMessageUtils;
+import org.apache.commons.lang.StringUtils;
 
 import javax.enterprise.event.Observes;
 
@@ -91,6 +92,13 @@ public class AutoUpdateCourseDuration extends EntityPersistenceEventObserver {
    *     The duration in months.
    * @return The calculated end date.
    */
+  private static Date calculateEndDate(Date startDate, int durationMonths) {
+    Calendar calendar = Calendar.getInstance();
+    calendar.setTime(startDate);
+    calendar.add(Calendar.MONTH, durationMonths);
+    return calendar.getTime();
+  }
+
   private static Date calculateEndDate(Date startDate, int durationMonths) {
     Calendar calendar = Calendar.getInstance();
     calendar.setTime(startDate);
